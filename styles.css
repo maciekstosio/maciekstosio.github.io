@@ -250,11 +250,15 @@ a:focus-visible {
 
 .project-thumb {
   flex: none;
-  width: 14rem;
+  align-self: stretch;
+  width: min(14rem, 40%);
+  object-fit: cover;
+  object-position: 0 50%;
 }
 
 .project-copy {
   display: flex;
+  padding: 0.6rem 0;
   min-width: 0;
   flex-direction: column;
   gap: 0.18rem;
@@ -322,7 +326,9 @@ a:focus-visible {
   .section {
     margin-top: 3.4rem;
   }
+}
 
+@media (max-width: 520px) {
   .project-strip {
     display: block;
     padding: 0;
