@@ -231,8 +231,8 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.95rem;
-  min-height: 4.75rem;
-  padding: 0.55rem 0.7rem 0.55rem 0.55rem;
+  padding-right: 1rem;
+  overflow: hidden;
   border-radius: 0.9rem;
   background: color-mix(in srgb, var(--wash) 72%, white);
   box-shadow: 0 0 0 1px rgba(27, 27, 24, 0.05);
@@ -250,8 +250,7 @@ a:focus-visible {
 
 .project-thumb {
   flex: none;
-  width: 3.8rem;
-  height: 3.8rem;
+  width: 14rem;
 }
 
 .project-copy {
@@ -325,14 +324,16 @@ a:focus-visible {
   }
 
   .project-strip {
-    align-items: flex-start;
-    gap: 0.8rem;
-    padding: 0.55rem;
+    display: block;
+    padding: 0;
   }
 
   .project-thumb {
-    width: 3.35rem;
-    height: 3.35rem;
+    width: 100%;
+  }
+
+  .project-copy {
+    padding: 0.75rem 0.95rem 0.9rem;
   }
 }
 
