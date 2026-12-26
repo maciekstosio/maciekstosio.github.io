@@ -378,12 +378,6 @@ a:focus-visible {
 }
 
 /* CV sections */
-.role {
-  margin: 0.2rem 0 0;
-  color: var(--text);
-  font-size: 0.95rem;
-}
-
 .print-links {
   display: none;
 }
