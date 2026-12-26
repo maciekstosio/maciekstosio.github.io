@@ -252,10 +252,6 @@ a:focus-visible {
   flex: none;
   width: 3.8rem;
   height: 3.8rem;
-  border-radius: 0.55rem;
-  object-fit: cover;
-  object-position: 100% 50%;
-  background: #111;
 }
 
 .project-copy {
