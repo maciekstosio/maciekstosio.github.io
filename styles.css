@@ -394,6 +394,21 @@ a:focus-visible {
   line-height: 1.4;
 }
 
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.dates {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .entry p {
   margin: 0.3rem 0 0;
   color: var(--muted);
