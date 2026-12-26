@@ -1,124 +1,89 @@
 (function () {
-  const slot = document.querySelector(".avatar-slot");
+  const root = document.documentElement;
   const avatar = document.querySelector(".avatar");
-  const handleSlot = document.querySelector(".handle-slot");
   const handle = document.querySelector(".handle");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const mobile = window.matchMedia("(max-width: 640px)");
 
-  if (!slot || !avatar || !handleSlot || !handle) return;
+  if (!avatar || !handle) return;
 
   const PIN_TOP = 18;
   const PINNED_SIZE = 36;
   const PIN_GAP = 8;
+  const HANDLE_SCALE = 0.82;
 
-  let restTop = 0;
+  let layout = null;
   let ticking = false;
 
-  function restSize() {
-    return mobile.matches ? 76 : 88;
-  }
-
-  function smoothstep(t) {
+  function progress(y, from, to) {
+    const t = Math.min(1, Math.max(0, (y - from) / (to - from)));
     return t * t * (3 - 2 * t);
   }
 
-  function setProgress(value) {
-    document.documentElement.style.setProperty("--pin-progress", String(value));
-  }
-
-  function clearInlineSize() {
-    avatar.style.width = "";
-    avatar.style.height = "";
-    avatar.style.left = "";
-    slot.style.width = "";
-    slot.style.height = "";
-    handle.style.left = "";
-    handle.style.top = "";
-  }
-
-  function placePinnedPair() {
-    const handleBox = handle.getBoundingClientRect();
-    const groupWidth = PINNED_SIZE + PIN_GAP + handleBox.width;
-    const left = Math.round((window.innerWidth - groupWidth) / 2);
-    avatar.style.left = left + "px";
-    handle.style.left = left + PINNED_SIZE + PIN_GAP + "px";
-    handle.style.top = Math.round(PIN_TOP + (PINNED_SIZE - handleBox.height) / 2) + "px";
-  }
-
-  function setPinned(pinned) {
-    avatar.classList.toggle("is-pinned", pinned);
-    handle.classList.toggle("is-pinned", pinned);
-  }
-
-  function reset() {
-    setPinned(false);
-    clearInlineSize();
-    handleSlot.style.height = "";
-    setProgress(0);
-  }
-
+  // Reads the resting layout once. Scrolling only sets transforms after this.
   function measure() {
-    restTop = slot.getBoundingClientRect().top + window.scrollY;
-    handleSlot.style.height = handle.getBoundingClientRect().height + "px";
+    root.classList.remove("pins");
+    avatar.style.transform = "";
+    handle.style.transform = "";
+    root.style.setProperty("--pin-progress", "0");
+    layout = null;
+
+    if (motion.matches) return;
+
+    const a = avatar.getBoundingClientRect();
+    const h = handle.getBoundingClientRect();
+    const handleTop = PIN_TOP + (PINNED_SIZE - h.height) / 2;
+    const shrinkEnd = a.top + window.scrollY - PIN_TOP;
+    const pinEnd = h.top + window.scrollY - handleTop;
+
+    // Too little to scroll: the header would stop halfway, so leave it alone.
+    if (root.scrollHeight - window.innerHeight < pinEnd) return;
+
+    const handleWidth = h.width * HANDLE_SCALE;
+    const group = PINNED_SIZE + PIN_GAP + handleWidth;
+
+    layout = {
+      shrinkEnd: shrinkEnd,
+      // The handle must be clear of the avatar before it rises to its level.
+      shiftEnd: h.top + window.scrollY - (PIN_TOP + PINNED_SIZE),
+      scale: PINNED_SIZE / a.width,
+      avatarX: (PINNED_SIZE - group) / 2,
+      handleX: (group - handleWidth) / 2,
+    };
+    root.style.setProperty("--handle-top", handleTop + "px");
+    root.classList.add("pins");
   }
 
   function update() {
-    if (motion.matches) {
-      reset();
-      return;
-    }
-
-    const rest = restSize();
-    const pinAt = Math.max(1, restTop - PIN_TOP);
+    if (!layout) return;
     const y = window.scrollY;
-    const progress = Math.min(1, Math.max(0, y / pinAt));
-    const eased = smoothstep(progress);
-    const size = rest + (PINNED_SIZE - rest) * eased;
-    const pinned = y >= pinAt;
+    const shrink = progress(y, 0, layout.shrinkEnd);
+    const shift = progress(y, layout.shrinkEnd * 0.5, layout.shiftEnd);
+    const size = 1 + (layout.scale - 1) * shrink;
+    const text = 1 + (HANDLE_SCALE - 1) * shift;
 
-    slot.style.width = size + "px";
-    slot.style.height = size + "px";
-
-    if (pinned) {
-      setPinned(true);
-      avatar.style.width = PINNED_SIZE + "px";
-      avatar.style.height = PINNED_SIZE + "px";
-      slot.style.width = PINNED_SIZE + "px";
-      slot.style.height = PINNED_SIZE + "px";
-      placePinnedPair();
-      setProgress(1);
-    } else {
-      setPinned(false);
-      avatar.style.left = "";
-      handle.style.left = "";
-      handle.style.top = "";
-      avatar.style.width = size + "px";
-      avatar.style.height = size + "px";
-      setProgress(eased);
-    }
+    avatar.style.transform = "translateX(" + layout.avatarX * shift + "px) scale(" + size + ")";
+    handle.style.transform = "translateX(" + layout.handleX * shift + "px) scale(" + text + ")";
+    root.style.setProperty("--pin-progress", String(shift));
   }
 
   function requestUpdate() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
-      update();
       ticking = false;
+      update();
     });
   }
 
-  function onResize() {
-    reset();
+  function refresh() {
     measure();
     update();
   }
 
-  measure();
-  update();
-
+  refresh();
   window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", onResize);
-  motion.addEventListener("change", onResize);
-  mobile.addEventListener("change", onResize);
+  window.addEventListener("resize", refresh);
+  window.addEventListener("load", refresh);
+  motion.addEventListener("change", refresh);
+  if (document.fonts) document.fonts.ready.then(refresh);
 })();
